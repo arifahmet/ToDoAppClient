@@ -13814,14 +13814,14 @@ write-file-atomic@^3.0.0:
     typedarray-to-buffer "^3.1.5"
 
 ws@^6.2.1:
-  version "6.2.1"
-  resolved "https://registry.yarnpkg.com/ws/-/ws-6.2.1.tgz#442fdf0a47ed64f59b6a5d8ff130f4748ed524fb"
+  version "6.2.8"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-6.2.8.tgz#604541c2ab73bc3221d6eb1811ec2e23ea952b0f"
   dependencies:
     async-limiter "~1.0.0"
 
 ws@^7.4.4:
-  version "7.4.4"
-  resolved "https://registry.yarnpkg.com/ws/-/ws-7.4.4.tgz#383bc9742cb202292c9077ceab6f6047b17f2d59"
+  version "7.5.15"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-7.5.15.tgz#f2ebeb429ad5c96c14324e3df46126aec7d8486c"
 
 xdg-basedir@^3.0.0:
   version "3.0.0"
