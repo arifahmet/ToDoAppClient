@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { signup, checkUsernameAvailability } from '../../util/APIUtils';
 import './Signup.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
     NAME_MIN_LENGTH, NAME_MAX_LENGTH, 
     USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH,
@@ -47,9 +47,7 @@ class Signup extends Component {
         });
     }
 
-    handleSubmit(event) {
-        event.preventDefault();
-    
+    handleSubmit() {
         const signupRequest = {
             name: this.state.name.value,
             username: this.state.username.value,
@@ -61,7 +59,7 @@ class Signup extends Component {
                 message: 'To-Do App',
                 description: "Thank you! You're successfully registered. Please Login to continue!",
             });          
-            this.props.history.push("/login");
+            this.props.navigate("/login");
         }).catch(error => {
             notification.error({
                 message: 'To-Do App',
@@ -82,7 +80,7 @@ class Signup extends Component {
             <div className="signup-container">
                 <h1 className="page-title">Sign Up</h1>
                 <div className="signup-content">
-                    <Form onSubmit={this.handleSubmit} className="signup-form">
+                    <Form onFinish={this.handleSubmit} className="signup-form">
                         <FormItem 
                             label="Full Name"
                             validateStatus={this.state.name.validateStatus}
@@ -251,4 +249,9 @@ class Signup extends Component {
 
 }
 
-export default Signup;
+function SignupWithNavigation(props) {
+    const navigate = useNavigate();
+    return <Signup {...props} navigate={navigate} />;
+}
+
+export default SignupWithNavigation;

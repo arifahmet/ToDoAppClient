@@ -62,7 +62,7 @@ class ToDoList extends Component {
                 name: toDoList.name,
                 actions: <div><center>
                     <Button type="primary"><Link to={{ pathname: '/todoitem', state: { toDoListId: toDoList.id, toDoListName: toDoList.name} }}>See To-Do Items</Link></Button>
-                    <Button type="danger" onClick={() => this.handleDeleteToDoList(toDoList.id)}>Delete To-Do List</Button>
+                    <Button danger onClick={() => this.handleDeleteToDoList(toDoList.id)}>Delete To-Do List</Button>
                     </center></div>
                 }
             }
@@ -102,9 +102,7 @@ class ToDoList extends Component {
           className="-striped -highlight"
         /></div>;
     }
-    handleAddToDoList(event){
-    
-        event.preventDefault();
+    handleAddToDoList(){
         const createRequest = {
             name: this.state.name.value
         };
@@ -183,7 +181,7 @@ class ToDoList extends Component {
             <h1 className="page-title">To-Do List</h1>
             <Layout>
             <Content>
-                <Form layout="inline" onSubmit={this.handleAddToDoList}>
+                <Form layout="inline" onFinish={this.handleAddToDoList}>
                         <FormItem 
                             label="List Name"
                             validateStatus={this.state.name.validateStatus}

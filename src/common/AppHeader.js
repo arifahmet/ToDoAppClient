@@ -1,10 +1,8 @@
 import React, { Component } from 'react';
-import {
-    Link,
-    withRouter
-} from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import './AppHeader.css';
-import { Layout, Menu, Dropdown, Icon } from 'antd';
+import { Layout, Menu, Dropdown } from 'antd';
+import { DownOutlined, HomeOutlined, SolutionOutlined, UserOutlined } from '@ant-design/icons';
 const Header = Layout.Header;
     
 class AppHeader extends Component {
@@ -25,12 +23,12 @@ class AppHeader extends Component {
           menuItems = [
             <Menu.Item key="/">
               <Link to="/">
-                <Icon type="home" className="nav-icon" />
+                <HomeOutlined className="nav-icon" />
               </Link>
             </Menu.Item>,
             <Menu.Item key="/todolist">
             <Link to="/todolist">
-              <Icon type="solution" className="nav-icon" />
+              <SolutionOutlined className="nav-icon" />
             </Link>
           </Menu.Item>,
           <Menu.Item key="/profile" className="profile-menu">
@@ -93,11 +91,16 @@ function ProfileDropdownMenu(props) {
       trigger={['click']}
       getPopupContainer = { () => document.getElementsByClassName('profile-menu')[0]}>
       <a className="ant-dropdown-link">
-         <Icon type="user" className="nav-icon" style={{marginRight: 0}} /> <Icon type="down" />
+         <UserOutlined className="nav-icon" style={{marginRight: 0}} /> <DownOutlined />
       </a>
     </Dropdown>
   );
 }
 
 
-export default withRouter(AppHeader);
+function AppHeaderWithLocation(props) {
+  const location = useLocation();
+  return <AppHeader {...props} location={location} />;
+}
+
+export default AppHeaderWithLocation;
