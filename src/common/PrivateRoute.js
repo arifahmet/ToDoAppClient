@@ -1,26 +1,12 @@
 import React from 'react';
-import {
-    Route,
-    Redirect
-  } from "react-router-dom";
-  
-  
-const PrivateRoute = ({ component: Component, authenticated, ...rest }) => (
-    <Route
-      {...rest}
-      render={props =>
-        authenticated ? (
-          <Component {...rest} {...props} />
-        ) : (
-          <Redirect
-            to={{
-              pathname: '/',
-              state: { from: props.location }
-            }}
-          />
-        )
-      }
-    />
-);
-  
+import { Navigate, useLocation } from 'react-router-dom';
+
+const PrivateRoute = ({ authenticated, children }) => {
+  const location = useLocation();
+
+  return authenticated ? children : (
+    <Navigate to="/" state={{ from: location }} replace />
+  );
+};
+
 export default PrivateRoute

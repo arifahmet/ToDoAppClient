@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getAllToDoItems, createToDoItem, deleteToDoItem,createDependency, completeToDoItem } from '../util/APIUtils';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
@@ -78,7 +79,7 @@ class ToDoItem extends Component {
                     name: toDoItem.name,
                     actions: <div><center>
                         <Button type="primary" onClick={() => this.handleCompleteToDoItem(toDoItem.id)}>Complete</Button>
-                        <Button type="danger" onClick={() => this.handleDeleteToDoItem(toDoItem.id)}>Delete</Button>
+                        <Button danger onClick={() => this.handleDeleteToDoItem(toDoItem.id)}>Delete</Button>
                         </center></div>,
                     deadline: toDoItem.deadline,
                     status: toDoItem.status,
@@ -208,9 +209,7 @@ class ToDoItem extends Component {
           className="-striped -highlight"
         /></div>;
     }
-    handleAddToDoItem(event){
-    
-        event.preventDefault();
+    handleAddToDoItem(){
         const createRequest = {
             name: this.state.name.value,
             deadline: this.state.deadline,
@@ -237,10 +236,7 @@ class ToDoItem extends Component {
         });
     }
 
-    handleAddDependency(event){
-    
-        
-        event.preventDefault();
+    handleAddDependency(){
         const createRequest = {
             toDoItemId: this.state.selectedItem,
             dependencyId: this.state.selectedDependency
@@ -344,7 +340,7 @@ class ToDoItem extends Component {
                 <Option key={item.id.toString()} value={item.id}>{item.name}</Option>
             );
         return <div>
-            <Form layout="inline" onSubmit={this.handleAddDependency}>
+            <Form layout="inline" onFinish={this.handleAddDependency}>
                         <FormItem 
                             label="Item Name">
             <Select
@@ -395,7 +391,7 @@ class ToDoItem extends Component {
             <Panel header="Add To-Do Item" key="1">
                 <Layout>
                     <Content>
-                        <Form layout="inline" onSubmit={this.handleAddToDoItem}>
+                        <Form layout="inline" onFinish={this.handleAddToDoItem}>
                             <FormItem 
                                 label="Item Name"
                                 validateStatus={this.state.name.validateStatus}
@@ -443,4 +439,9 @@ class ToDoItem extends Component {
     }
 }
 
-export default (ToDoItem);
+function ToDoItemWithLocation(props) {
+    const location = useLocation();
+    return <ToDoItem {...props} location={location} />;
+}
+
+export default ToDoItemWithLocation;

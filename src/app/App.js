@@ -1,10 +1,6 @@
 import React, { Component } from 'react';
 import './App.css';
-import {
-  Route,
-  withRouter,
-  Switch
-} from 'react-router-dom';
+import { Route, Routes, useNavigate } from 'react-router-dom';
 import { getCurrentUser } from '../util/APIUtils';
 import { ACCESS_TOKEN } from '../constants';
 import Home from '../home/Home';
@@ -70,7 +66,7 @@ class App extends Component {
       isAuthenticated: false
     });
 
-    this.props.history.push(redirectTo);
+    this.props.navigate(redirectTo);
     
     notification[notificationType]({
       message: 'To-Do App',
@@ -84,7 +80,7 @@ class App extends Component {
       description: "You're successfully logged in.",
     });
     this.loadCurrentUser();
-    this.props.history.push("/");
+    this.props.navigate("/");
   }
 
   render() {
@@ -99,17 +95,28 @@ class App extends Component {
 
           <Content className="app-content">
             <div className="container">
-              <Switch>      
-                <Route exact path="/" 
-                  render={(props) => <Home {...props} />}>
-                </Route>
-                <Route path="/login" 
-                  render={(props) => <Login onLogin={this.handleLogin} {...props} />}></Route>
-                <Route path="/signup" component={Signup}></Route>
-                <PrivateRoute authenticated={this.state.isAuthenticated} path="/todolist" component={ToDoList} handleLogout={this.handleLogout}></PrivateRoute>
-                <PrivateRoute authenticated={this.state.isAuthenticated} path="/todoitem" component={ToDoItem} handleLogout={this.handleLogout}></PrivateRoute>
-                <Route component={NotFound}></Route>
-              </Switch>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login onLogin={this.handleLogin} />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route
+                  path="/todolist"
+                  element={
+                    <PrivateRoute authenticated={this.state.isAuthenticated}>
+                      <ToDoList handleLogout={this.handleLogout} />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/todoitem"
+                  element={
+                    <PrivateRoute authenticated={this.state.isAuthenticated}>
+                      <ToDoItem handleLogout={this.handleLogout} />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
             </div>
           </Content>
         </Layout>
@@ -117,4 +124,9 @@ class App extends Component {
   }
 }
 
-export default withRouter(App);
+function AppWithRouter(props) {
+  const navigate = useNavigate();
+  return <App {...props} navigate={navigate} />;
+}
+
+export default AppWithRouter;
