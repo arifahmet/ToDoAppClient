@@ -4,7 +4,7 @@ A React single-page client for managing to-do lists and their items. Users can c
 
 ## Requirements
 
-- Node.js and npm
+- Node.js 22.12+, 24+, or 26+, and npm 10+
 - The To-Do API service running locally at `http://localhost:5000/api` (the default configured endpoint)
 
 ## Run locally
@@ -14,7 +14,7 @@ npm install
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser. The development server supports hot reloading.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## API configuration
 
@@ -25,8 +25,7 @@ The API base URL is defined by `API_BASE_URL` in `src/constants/index.js`. Updat
 - `npm start` — start the development server
 - `npm run build` — create a production build in `build/`
 - `npm test` — run the test runner
-- `npm run eject` — expose the Create React App configuration (one-way operation)
 
 ## Tech stack
 
-React, React Router, and Ant Design.
+React 18, React Router 7, Ant Design 5, and Vite.
