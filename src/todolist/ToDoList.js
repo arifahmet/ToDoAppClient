@@ -1,10 +1,8 @@
 import React, { Component } from 'react';
 import { getAllToDoLists, createToDoList, deleteToDoList } from '../util/APIUtils';
-import './ToDoList.css';
-import ReactTable from "react-table";
-import "react-table/react-table.css";
 import LoadingIndicator from '../common/LoadingIndicator';
-import { Layout,Form, Input, Button, notification } from 'antd';
+import textFilterColumn from '../common/textFilterColumn';
+import { Layout, Form, Input, Button, Table, notification } from 'antd';
 import {Link} from 'react-router-dom'
 
 const FormItem = Form.Item;
@@ -52,55 +50,40 @@ class ToDoList extends Component {
         });
     }
     createTable(toDoLists){
-        let data;
-        if(toDoLists === null || toDoLists.length === 0){
-            data = [];
-        }else{
-        data = toDoLists.map(toDoList =>
+        const columns = [
             {
-                return {
-                name: toDoList.name,
-                actions: <div><center>
-                    <Button type="primary"><Link to={{ pathname: '/todoitem', state: { toDoListId: toDoList.id, toDoListName: toDoList.name} }}>See To-Do Items</Link></Button>
-                    <Button danger onClick={() => this.handleDeleteToDoList(toDoList.id)}>Delete To-Do List</Button>
-                    </center></div>
-                }
-            }
-            );
-        }
-        return <div><ReactTable
-        data={data}
-        filterable
-        defaultFilterMethod={(filter, row) =>
-            String(row[filter.id]) === filter.value}
-        columns={[
-          {
-            columns: [{
-                Header: "Name",
-                accessor: "name",
-                Filter: ({filter, onChange}) => (
-                    <input type='text'
-                           placeholder="Search with Name"
-                           value={filter ? filter.value : ''}
-                           onChange={event => onChange(event.target.value)}
-                           className="react-table"
-                    />
-                  ),
-                filterMethod: (filter, row) =>
-                row[filter.id].startsWith(filter.value) 
-              },
-              {
-                  Header: "Actions",
-                  accessor: "actions",
-                  filterable: false,
-                  sortable: false
-              }
-            ]
-          }
-        ]}
-          defaultPageSize={10}
-          className="-striped -highlight"
-        /></div>;
+                ...textFilterColumn('Name', 'name', 'Search with Name'),
+                sorter: (a, b) => a.name.localeCompare(b.name),
+            },
+            {
+                title: 'Actions',
+                key: 'actions',
+                render: (_, toDoList) => (
+                    <div>
+                        <Button type="primary">
+                            <Link
+                                to="/todoitem"
+                                state={{ toDoListId: toDoList.id, toDoListName: toDoList.name }}
+                            >
+                                See To-Do Items
+                            </Link>
+                        </Button>
+                        <Button danger onClick={() => this.handleDeleteToDoList(toDoList.id)}>
+                            Delete To-Do List
+                        </Button>
+                    </div>
+                ),
+            },
+        ];
+
+        return (
+            <Table
+                rowKey="id"
+                dataSource={toDoLists || []}
+                columns={columns}
+                pagination={{ pageSize: 10 }}
+            />
+        );
     }
     handleAddToDoList(){
         const createRequest = {

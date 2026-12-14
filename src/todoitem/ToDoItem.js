@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getAllToDoItems, createToDoItem, deleteToDoItem,createDependency, completeToDoItem } from '../util/APIUtils';
-import ReactTable from "react-table";
-import "react-table/react-table.css";
 import LoadingIndicator from '../common/LoadingIndicator';
-import { Collapse, Layout,Form, Input, Button, notification, DatePicker,Select  } from 'antd';
+import textFilterColumn from '../common/textFilterColumn';
+import { Collapse, Layout, Form, Input, Button, notification, DatePicker, Select, Table } from 'antd';
 const FormItem = Form.Item;
 const {Content} = Layout;
 const Option = Select.Option;
@@ -68,146 +67,67 @@ class ToDoItem extends Component {
         });
     }
     createTable(ToDoItems){
-        let data;
-        if(ToDoItems === null || ToDoItems.length === 0){
-            data = [];
-        }else{
-        data = ToDoItems.map(toDoItem =>
+        const data = (ToDoItems || []).map(toDoItem => ({
+            ...toDoItem,
+            dependencies: (toDoItem.dependencies || []).map((dependency, index) => ({
+                ...dependency,
+                key: `${toDoItem.id}-${dependency.id ?? index}`,
+            })),
+        }));
+        const dependencyColumns = [
             {
-                return {
-                    todoid: toDoItem.id,
-                    name: toDoItem.name,
-                    actions: <div><center>
-                        <Button type="primary" onClick={() => this.handleCompleteToDoItem(toDoItem.id)}>Complete</Button>
-                        <Button danger onClick={() => this.handleDeleteToDoItem(toDoItem.id)}>Delete</Button>
-                        </center></div>,
-                    deadline: toDoItem.deadline,
-                    status: toDoItem.status,
-                    children: toDoItem.dependencies.map(child =>
-                        {
-                            return {
-                                todoid: toDoItem.id,
-                                name: child.name,
-                                actions: <div><center>
-                                    child
-                                    </center></div>,
-                                deadline: child.deadline,
-                                status: child.status
-                            }
-                        })
-                }
-            }
-            );
-        }
-        return <div><ReactTable
-        data={data}
-        filterable
-        defaultFilterMethod={(filter, row) =>
-            String(row[filter.id]) === filter.value}
-        columns={[
-            {
-                Header: "Name",
-                accessor: "name",
-                Filter: ({filter, onChange}) => (
-                    <input type='text'
-                           placeholder="Search with Name"
-                           value={filter ? filter.value : ''}
-                           onChange={event => onChange(event.target.value)}
-                           className="react-table"
-                    />
-                  ),
-                filterMethod: (filter, row) =>
-                row[filter.id].startsWith(filter.value)
+                ...textFilterColumn('Name', 'name', 'Search with Name'),
+                sorter: (a, b) => a.name.localeCompare(b.name),
             },
             {
-                Header: "Deadline",
-                accessor: "deadline",
-                Filter: ({filter, onChange}) => (
-                    <input type='text'
-                           placeholder="Search with Datetime"
-                           value={filter ? filter.value : ''}
-                           onChange={event => onChange(event.target.value)}
-                           className="react-table"
-                    />
-                  )  
+                ...textFilterColumn('Deadline', 'deadline', 'Search with Deadline'),
+                sorter: (a, b) => String(a.deadline || '').localeCompare(String(b.deadline || '')),
             },
             {
-                Header:"Status",
-                accessor: "status",
-                Filter: ({filter, onChange}) => (
-                    <input type='text'
-                           placeholder="Search with Satus"
-                           value={filter ? filter.value : ''}
-                           onChange={event => onChange(event.target.value)}
-                           className="react-table"
-                    />
-                  )
+                ...textFilterColumn('Status', 'status', 'Search with Status'),
+                sorter: (a, b) => String(a.status || '').localeCompare(String(b.status || '')),
             },
+        ];
+        const columns = [
+            ...dependencyColumns,
             {
-                Header: "Actions",
-                accessor: "actions",
-                filterable: false,
-                sortable: false
-            }
-            
-          ]}
-          SubComponent={(row) => { 
-          return <div style={{ padding: "20px" }}>
-          <h4>
-          To-Do Item Dependencies
-                </h4>
-          <ReactTable
-          data={row.original.children}
-          filterable
-          defaultFilterMethod={(filter, row) =>
-              String(row[filter.id]) === filter.value}
-          columns={[
-              {
-                  Header: "Name",
-                  accessor: "name",
-                  Filter: ({filter, onChange}) => (
-                      <input type='text'
-                             placeholder="Search with Name"
-                             value={filter ? filter.value : ''}
-                             onChange={event => onChange(event.target.value)}
-                             className="react-table"
-                      />
+                title: 'Actions',
+                key: 'actions',
+                render: (_, toDoItem) => (
+                    <div>
+                        <Button type="primary" onClick={() => this.handleCompleteToDoItem(toDoItem.id)}>
+                            Complete
+                        </Button>
+                        <Button danger onClick={() => this.handleDeleteToDoItem(toDoItem.id)}>
+                            Delete
+                        </Button>
+                    </div>
+                ),
+            },
+        ];
+
+        return (
+            <Table
+                rowKey="id"
+                dataSource={data}
+                columns={columns}
+                pagination={{ pageSize: 10 }}
+                expandable={{
+                    rowExpandable: record => record.dependencies.length > 0,
+                    expandedRowRender: record => (
+                        <div style={{ padding: 20 }}>
+                            <h4>To-Do Item Dependencies</h4>
+                            <Table
+                                rowKey="key"
+                                dataSource={record.dependencies}
+                                columns={dependencyColumns}
+                                pagination={{ pageSize: 3 }}
+                            />
+                        </div>
                     ),
-                  filterMethod: (filter, row) =>
-                  row[filter.id].startsWith(filter.value)
-              },
-              {
-                  Header: "Deadline",
-                  accessor: "deadline",
-                  Filter: ({filter, onChange}) => (
-                      <input type='text'
-                             placeholder="Search with Datetime"
-                             value={filter ? filter.value : ''}
-                             onChange={event => onChange(event.target.value)}
-                             className="react-table"
-                      />
-                    )  
-              },
-              {
-                  Header:"Status",
-                  accessor: "status",
-                  Filter: ({filter, onChange}) => (
-                      <input type='text'
-                             placeholder="Search with Satus"
-                             value={filter ? filter.value : ''}
-                             onChange={event => onChange(event.target.value)}
-                             className="react-table"
-                      />
-                    )
-              }
-              
-            ]}
-            defaultPageSize={3}
-            className="-striped -highlight"
-          /></div>; }}
-          defaultPageSize={10}
-          className="-striped -highlight"
-        /></div>;
+                }}
+            />
+        );
     }
     handleAddToDoItem(){
         const createRequest = {
